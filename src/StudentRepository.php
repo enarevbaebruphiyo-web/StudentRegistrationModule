@@ -33,3 +33,21 @@ function saveStudent(PDO $pdo, array $data): void
         "guardian_phone"   => trim($data["guardian_phone"] ?? "") ?: null,
     ]);
 }
+
+/**
+ * Check whether an admission number is already in use.
+ * Returns true if it is, and false if it is free.
+ */
+function admissionNumberExists(PDO $pdo, string $admissionNumber): bool
+{
+    // Count the students who have this admission number.
+    $statement = $pdo->prepare(
+        "SELECT COUNT(*) FROM students
+         WHERE admission_number = :admission_number"
+    );
+
+    $statement->execute(["admission_number" => trim($admissionNumber)]);
+
+    // More than 0 means somebody already has it.
+    return $statement->fetchColumn() > 0;
+}

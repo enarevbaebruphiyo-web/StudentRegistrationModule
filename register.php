@@ -22,6 +22,12 @@ foreach ($fields as $field) {
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $errors = validateStudent($data);
 
+      // If a number was typed, make sure nobody else has it.
+    if (!isset($errors["admission_number"])
+        && admissionNumberExists(getConnection(), $data["admission_number"])) {
+        $errors["admission_number"] = "This admission number is already registered.";
+    }
+
     // Save only if there are no errors.
     if (empty($errors)) {
         saveStudent(getConnection(), $data);
