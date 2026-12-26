@@ -43,8 +43,11 @@ function e(string $text): string
                     <td><?= e($student["first_name"]) ?></td>
                     <td><?= e($student["last_name"]) ?></td>
                     <td><?= e($student["class_name"]) ?></td>
-                    <!-- The link carries the student's id to view.php -->
-                    <td><a href="view.php?id=<?= (int) $student["id"] ?>">View</a></td>
+                    <td>
+                        <!-- Each link carries the student's id -->
+                        <a href="view.php?id=<?= (int) $student["id"] ?>">View</a> |
+                        <a href="edit.php?id=<?= (int) $student["id"] ?>">Edit</a>
+                    </td>
                 </tr>
             <?php endforeach; ?>
         </table>
