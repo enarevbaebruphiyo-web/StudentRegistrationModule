@@ -33,6 +33,7 @@ function e(string $text): string
                 <th>First name</th>
                 <th>Last name</th>
                 <th>Class</th>
+                <th>Action</th>
             </tr>
 
             <!-- Make one table row for each student -->
@@ -42,6 +43,8 @@ function e(string $text): string
                     <td><?= e($student["first_name"]) ?></td>
                     <td><?= e($student["last_name"]) ?></td>
                     <td><?= e($student["class_name"]) ?></td>
+                    <!-- The link carries the student's id to view.php -->
+                    <td><a href="view.php?id=<?= (int) $student["id"] ?>">View</a></td>
                 </tr>
             <?php endforeach; ?>
         </table>

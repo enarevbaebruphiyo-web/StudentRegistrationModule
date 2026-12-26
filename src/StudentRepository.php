@@ -67,3 +67,21 @@ function getAllStudents(PDO $pdo): array
     // fetchAll() collects every row.
     return $pdo->query($sql)->fetchAll();
 }
+
+/**
+ * Get one student using their id.
+ * Returns the student's details, or null if there is no such student.
+ */
+function findStudentById(PDO $pdo, int $id): ?array
+{
+    // ":id" is an empty slot, filled in safely below.
+    $statement = $pdo->prepare("SELECT * FROM students WHERE id = :id");
+
+    $statement->execute(["id" => $id]);
+
+    // fetch() gets one row. It gives false if nothing was found.
+    $student = $statement->fetch();
+
+    // "?:" means: if it is false, return null instead.
+    return $student ?: null;
+}
