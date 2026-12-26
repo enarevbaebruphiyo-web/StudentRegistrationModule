@@ -51,3 +51,19 @@ function admissionNumberExists(PDO $pdo, string $admissionNumber): bool
     // More than 0 means somebody already has it.
     return $statement->fetchColumn() > 0;
 }
+
+/**
+ * Get all students, sorted by last name and then first name.
+ * Returns a list, which is empty if there are no students.
+ */
+function getAllStudents(PDO $pdo): array
+{
+    // SELECT reads data. ORDER BY sorts it.
+    $sql = "SELECT id, admission_number, first_name, last_name, class_name
+            FROM students
+            ORDER BY last_name, first_name";
+
+    // query() is fine here, because no typed text goes into the SQL.
+    // fetchAll() collects every row.
+    return $pdo->query($sql)->fetchAll();
+}
