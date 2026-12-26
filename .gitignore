@@ -3,3 +3,8 @@
 
 # Editor settings that are personal to your computer
 /.vscode/
+
+# PHPUnit is downloaded, so we don't save it in Git
+/tools/
+# Temporary file created by PHPUnit
+.phpunit.result.cache

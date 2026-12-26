@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Settings for PHPUnit -->
+<phpunit colors="true">
+    <testsuites>
+        <!-- Look for tests inside the "tests" folder -->
+        <testsuite name="All tests">
+            <directory>tests</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>
