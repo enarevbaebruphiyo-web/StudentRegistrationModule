@@ -1,0 +1,5 @@
+-# Downloaded libraries (PHPUnit may go here later)
+/vendor/
+
+# Editor settings that are personal to your computer
+/.vscode/
