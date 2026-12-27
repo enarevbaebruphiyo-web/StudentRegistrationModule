@@ -2,19 +2,23 @@
 // src/StudentValidator.php
 // Checks student details before they are saved.
 
+// The youngest and oldest ages we accept (secondary school).
+const MIN_AGE = 10;
+const MAX_AGE = 20;
+
 /**
  * Check all the student details.
  * Returns a list of error messages. An empty list means all is well.
  */
 function validateStudent(array $data): array
 {
-    // Tidy the values first: remove spaces, ignore anything that is not text.
+    // Tidy the values: remove spaces, ignore anything that is not text.
     $values = [];
     foreach ($data as $field => $value) {
         $values[$field] = is_string($value) ? trim($value) : "";
     }
 
-    // "+" joins the lists. If a field has two errors, the first one is kept.
+    // If a field has two errors, the first one is kept.
     return checkRequired($values) + checkLengths($values) + checkFormats($values);
 }
 
@@ -68,16 +72,22 @@ function checkFormats(array $values): array
 {
     $errors = [];
 
-    // Blank values are skipped: checkRequired() deals with those.
     $dob = $values["date_of_birth"] ?? "";
     if ($dob !== "") {
         $date = DateTime::createFromFormat("!Y-m-d", $dob);
+        $today = new DateTime("today");
 
-        // Comparing the text again rejects dates like 30 February.
         if (!$date || $date->format("Y-m-d") !== $dob) {
             $errors["date_of_birth"] = "Date of birth is not a valid date.";
-        } elseif ($date > new DateTime("today")) {
+        } elseif ($date > $today) {
             $errors["date_of_birth"] = "Date of birth cannot be in the future.";
+        } else {
+            // diff() gives the time between two dates. "y" is whole years.
+            $age = $date->diff($today)->y;
+
+            if ($age < MIN_AGE || $age > MAX_AGE) {
+                $errors["date_of_birth"] = "Invalid age.";
+            }
         }
     }
 
@@ -91,7 +101,6 @@ function checkFormats(array $values): array
         $errors["email"] = "Email address is not valid.";
     }
 
-    // Allowed: digits, spaces, hyphens and an optional + at the start.
     $phone = $values["guardian_phone"] ?? "";
     if ($phone !== "" && !preg_match('/^\+?[0-9 \-]{7,20}$/', $phone)) {
         $errors["guardian_phone"] = "Guardian phone is not a valid number.";

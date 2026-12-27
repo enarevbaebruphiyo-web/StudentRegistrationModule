@@ -8,6 +8,12 @@ require_once __DIR__ . "/../src/StudentValidator.php";
 
 class StudentValidatorTest extends TestCase
 {
+    // Turns words like "-10 years" into a date.
+    private function dateFromToday(string $change): string
+    {
+        return date("Y-m-d", strtotime($change));
+    }
+
     // A made-up student with every mandatory field filled in.
     private function validStudent(): array
     {
@@ -15,7 +21,7 @@ class StudentValidatorTest extends TestCase
             "admission_number" => "ADM001",
             "first_name"       => "Ada",
             "last_name"        => "Obi",
-            "date_of_birth"    => "2012-05-10",
+            "date_of_birth"    => $this->dateFromToday("-14 years"),
             "gender"           => "Female",
             "class_name"       => "JSS1",
         ];
@@ -28,6 +34,15 @@ class StudentValidatorTest extends TestCase
         $student[$field] = $badValue;
 
         $this->assertArrayHasKey($field, validateStudent($student));
+    }
+
+    // Helper: a student born on this date should have no errors.
+    private function assertAgeAccepted(string $dateOfBirth): void
+    {
+        $student = $this->validStudent();
+        $student["date_of_birth"] = $dateOfBirth;
+
+        $this->assertSame([], validateStudent($student));
     }
 
     public function testCompleteStudentHasNoErrors(): void
@@ -55,6 +70,36 @@ class StudentValidatorTest extends TestCase
         $this->assertRejected("date_of_birth", "2012-02-30");
     }
 
+    public function testYoungerThanTenIsRejected(): void
+    {
+        $this->assertRejected("date_of_birth", $this->dateFromToday("-10 years +1 day"));
+    }
+
+    public function testExactlyTenIsAccepted(): void
+    {
+        $this->assertAgeAccepted($this->dateFromToday("-10 years"));
+    }
+
+    public function testTwentyIsAccepted(): void
+    {
+        $this->assertAgeAccepted($this->dateFromToday("-21 years +1 day"));
+    }
+
+    public function testOlderThanTwentyIsRejected(): void
+    {
+        $this->assertRejected("date_of_birth", $this->dateFromToday("-21 years"));
+    }
+
+    public function testWrongAgeShowsInvalidAgeMessage(): void
+    {
+        $student = $this->validStudent();
+        $student["date_of_birth"] = $this->dateFromToday("-5 years");
+
+        $errors = validateStudent($student);
+
+        $this->assertSame("Invalid age.", $errors["date_of_birth"]);
+    }
+
     public function testUnknownGenderIsRejected(): void
     {
         $this->assertRejected("gender", "Robot");
@@ -72,7 +117,6 @@ class StudentValidatorTest extends TestCase
 
     public function testTooLongNameIsRejected(): void
     {
-        // str_repeat makes a name of 51 letters.
         $this->assertRejected("first_name", str_repeat("a", 51));
     }
 }
