@@ -118,3 +118,36 @@ a:focus-visible, .btn:focus-visible { outline: 3px solid #d9779f; }
     .card { padding: 20px; }
     .form-grid { grid-template-columns: 1fr; }
 }
+
+/* Student details page: smaller, centred boxes and buttons */
+.card:has(div.form-grid) { max-width: 600px; margin: 0 auto; padding: 24px; }
+div.form-grid { gap: 14px; }
+div.form-grid .field { padding: 0 12px 2px; }
+div.form-grid .field p { margin: 6px 0; }
+
+/* Two small buttons side by side in the middle */
+div.form-grid .btn {
+    grid-column: auto;
+    margin-top: 8px;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    text-align: center;
+}
+div.form-grid a.btn:first-of-type { justify-self: end; }
+div.form-grid a.btn:last-of-type { justify-self: start; }
+
+/* Student details page: bigger box, stacked equal buttons.
+   These come last, so they replace the earlier sizes. */
+.card:has(div.form-grid) { max-width: 720px; margin: 0; padding: 36px; }
+div.form-grid { gap: 22px; }
+div.form-grid .field { padding: 2px 14px 8px; }
+div.form-grid .field p { margin: 8px 0; }
+
+div.form-grid a.btn:first-of-type,
+div.form-grid a.btn:last-of-type {
+    grid-column: 1 / -1;    /* each button gets its own row */
+    justify-self: center;
+    width: 260px;           /* both the same size */
+    margin: 0;
+}

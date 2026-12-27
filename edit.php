@@ -6,14 +6,12 @@ require_once __DIR__ . "/config/database.php";
 require_once __DIR__ . "/src/StudentValidator.php";
 require_once __DIR__ . "/src/StudentRepository.php";
 
-// The id comes from the web address, for example edit.php?id=1
 $id = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
 $student = $id ? findStudentById(getConnection(), $id) : null;
 
-// Stop here if the student does not exist.
 if ($student === null) {
     http_response_code(404);
-    exit('Student not found. <a href="students.php">Back to all students</a>');
+    exit('Student not found. <a href="students.php">Back to registered students</a>');
 }
 
 $fields = ["admission_number", "first_name", "last_name", "date_of_birth",
@@ -22,7 +20,7 @@ $fields = ["admission_number", "first_name", "last_name", "date_of_birth",
 $errors = [];
 $data = [];
 
-// Start with the details already saved in the database.
+// Start with the details already saved.
 foreach ($fields as $field) {
     $data[$field] = $student[$field] ?? "";
 }
@@ -37,17 +35,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $errors = validateStudent($data);
     $duplicateMessage = "This admission number is already registered.";
 
-    // The number must not belong to ANOTHER student.
     if (!isset($errors["admission_number"])
         && admissionNumberExists(getConnection(), $data["admission_number"], $id)) {
         $errors["admission_number"] = $duplicateMessage;
     }
 
-    // Save only if there are no errors.
     if (empty($errors)) {
         try {
             updateStudent(getConnection(), $id, $data);
-
             header("Location: edit.php?id=$id&success=1");
             exit;
         } catch (PDOException $e) {
@@ -65,63 +60,67 @@ function e(string $text): string
 {
     return htmlspecialchars($text, ENT_QUOTES, "UTF-8");
 }
+
+// Name => [label, box type, most characters, example text]
+$boxes = [
+    "admission_number" => ["Admission number *", "text", 20, "e.g. ADM001"],
+    "first_name"       => ["First name *", "text", 50, "e.g. Ada"],
+    "last_name"        => ["Last name *", "text", 50, "e.g. Obi"],
+    "date_of_birth"    => ["Date of birth *", "date", 10, ""],
+    "class_name"       => ["Class *", "text", 30, "e.g. JSS1"],
+    "email"            => ["Email", "email", 100, "e.g. parent@example.com"],
+    "guardian_phone"   => ["Guardian phone", "text", 20, "e.g. 0801 234 5678"],
+];
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Edit Student</title>
+    <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-    <h1>Edit Student</h1>
+    <?php require __DIR__ . "/src/sidebar.php"; ?>
 
-    <?php if (isset($_GET["success"]) && empty($errors)): ?>
-        <p style="color: green;">Changes saved successfully.</p>
-    <?php endif; ?>
+    <main class="content">
+        <h1>Edit student</h1>
 
-    <?php foreach ($errors as $error): ?>
-        <p style="color: red;"><?= e($error) ?></p>
-    <?php endforeach; ?>
+        <div class="card">
+            <?php if (isset($_GET["success"]) && empty($errors)): ?>
+                <p class="success">Changes saved successfully.</p>
+            <?php endif; ?>
 
-    <form method="post" action="edit.php?id=<?= $id ?>">
-        <p>Admission number *<br>
-            <input type="text" name="admission_number" maxlength="20"
-                   value="<?= e($data["admission_number"]) ?>"></p>
+            <?php foreach ($errors as $error): ?>
+                <p class="error"><?= e($error) ?></p>
+            <?php endforeach; ?>
 
-        <p>First name *<br>
-            <input type="text" name="first_name" maxlength="50"
-                   value="<?= e($data["first_name"]) ?>"></p>
+            <form method="post" action="edit.php?id=<?= $id ?>" class="form-grid">
+                <!-- One rounded box for each item in the list above -->
+                <?php foreach ($boxes as $name => [$label, $type, $max, $example]): ?>
+                    <fieldset class="field">
+                        <legend><?= $label ?></legend>
+                        <input type="<?= $type ?>" name="<?= $name ?>" maxlength="<?= $max ?>"
+                               aria-label="<?= $label ?>" placeholder="<?= $example ?>"
+                               value="<?= e($data[$name]) ?>">
+                    </fieldset>
+                <?php endforeach; ?>
 
-        <p>Last name *<br>
-            <input type="text" name="last_name" maxlength="50"
-                   value="<?= e($data["last_name"]) ?>"></p>
+                <fieldset class="field">
+                    <legend>Gender *</legend>
+                    <?php foreach (["Female", "Male"] as $gender): ?>
+                        <label style="margin-right: 24px">
+                            <input type="radio" name="gender" value="<?= $gender ?>"
+                                   style="width: auto"
+                                   <?= $data["gender"] === $gender ? "checked" : "" ?>>
+                            <?= $gender ?>
+                        </label>
+                    <?php endforeach; ?>
+                </fieldset>
 
-        <p>Date of birth *<br>
-            <input type="date" name="date_of_birth"
-                   value="<?= e($data["date_of_birth"]) ?>"></p>
-
-        <p>Gender *<br>
-            <select name="gender">
-                <option value="">-- Choose --</option>
-                <option <?= $data["gender"] === "Female" ? "selected" : "" ?>>Female</option>
-                <option <?= $data["gender"] === "Male" ? "selected" : "" ?>>Male</option>
-            </select></p>
-
-        <p>Class *<br>
-            <input type="text" name="class_name" maxlength="30"
-                   value="<?= e($data["class_name"]) ?>"></p>
-
-        <p>Email<br>
-            <input type="email" name="email" maxlength="100"
-                   value="<?= e($data["email"]) ?>"></p>
-
-        <p>Guardian phone<br>
-            <input type="text" name="guardian_phone" maxlength="20"
-                   value="<?= e($data["guardian_phone"]) ?>"></p>
-
-        <button type="submit">Save changes</button>
-    </form>
-
-    <p><a href="students.php">Back to all students</a></p>
+                <button type="submit" class="btn">Save changes</button>
+            </form>
+        </div>
+    </main>
 </body>
 </html>

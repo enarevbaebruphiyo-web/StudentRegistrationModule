@@ -1,18 +1,14 @@
 <?php
 // view.php: shows all the details of one student.
 
-require_once __DIR__ . "/config/database.php";
 require_once __DIR__ . "/src/errorHandler.php";
+require_once __DIR__ . "/config/database.php";
 require_once __DIR__ . "/src/StudentRepository.php";
 
 // The id comes from the web address, for example view.php?id=1
-// filter_input() makes sure it is a whole number.
 $id = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
-
-// Only search if we were given a proper number.
 $student = $id ? findStudentById(getConnection(), $id) : null;
 
-// Tell the browser if the student does not exist.
 if ($student === null) {
     http_response_code(404);
 }
@@ -39,25 +35,35 @@ $labels = [
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Student Details</title>
+    <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-    <h1>Student Details</h1>
+    <?php require __DIR__ . "/src/sidebar.php"; ?>
 
-    <?php if ($student === null): ?>
-        <p>Student not found.</p>
-    <?php else: ?>
-        <table border="1" cellpadding="8">
-            <?php foreach ($labels as $label => $column): ?>
-                <tr>
-                    <th><?= $label ?></th>
-                    <!-- Empty optional fields show as blank -->
-                    <td><?= e($student[$column] ?? "") ?></td>
-                </tr>
-            <?php endforeach; ?>
-        </table>
-    <?php endif; ?>
+    <main class="content">
+        <h1>Student details</h1>
 
-    <p><a href="students.php">Back to all students</a></p>
+        <div class="card">
+            <?php if ($student === null): ?>
+                <p class="error">Student not found.</p>
+                <a href="students.php" class="btn">Back to registered students</a>
+            <?php else: ?>
+                <div class="form-grid">
+                    <!-- One rounded box for each detail -->
+                    <?php foreach ($labels as $label => $column): ?>
+                        <fieldset class="field">
+                            <legend><?= $label ?></legend>
+                            <p><?= e($student[$column] ?? "Not provided") ?></p>
+                        </fieldset>
+                    <?php endforeach; ?>
+
+                    <a href="edit.php?id=<?= (int) $student["id"] ?>" class="btn">Edit student</a>
+                    <a href="students.php" class="btn">Back to registered students</a>
+                </div>
+            <?php endif; ?>
+        </div>
+    </main>
 </body>
 </html>
