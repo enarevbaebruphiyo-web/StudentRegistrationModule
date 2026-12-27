@@ -26,7 +26,6 @@ function studentValues(array $data): array
  */
 function saveStudent(PDO $pdo, array $data): void
 {
-    // Names starting with ":" are slots, filled in safely.
     $sql = "INSERT INTO students
                 (admission_number, first_name, last_name, date_of_birth,
                  gender, class_name, email, guardian_phone)
@@ -71,7 +70,6 @@ function admissionNumberExists(PDO $pdo, string $admissionNumber, ?int $ignoreId
 
     $values = ["admission_number" => trim($admissionNumber)];
 
-    // Leave out the student being edited.
     if ($ignoreId !== null) {
         $sql .= " AND id <> :id";   // <> means "not equal to"
         $values["id"] = $ignoreId;
@@ -84,13 +82,14 @@ function admissionNumberExists(PDO $pdo, string $admissionNumber, ?int $ignoreId
 }
 
 /**
- * Get all students, sorted by name.
+ * Get all students, in admission number order.
  */
 function getAllStudents(PDO $pdo): array
 {
+    // Shorter numbers come first, so ADM2 is listed before ADM10.
     $sql = "SELECT id, admission_number, first_name, last_name, class_name
             FROM students
-            ORDER BY last_name, first_name";
+            ORDER BY LENGTH(admission_number), admission_number";
 
     return $pdo->query($sql)->fetchAll();
 }
