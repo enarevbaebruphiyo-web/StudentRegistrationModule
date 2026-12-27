@@ -3,10 +3,13 @@
 A simple PHP and MySQL application for registering and managing students.
 
 ## Features
-- Register, list, view and update students
-- Validation of mandatory fields and invalid input
+- Welcome page with a button to register a student
+- Register, view and update students
+- Student list sorted by admission number
+- Validation of mandatory fields, age and other invalid input
 - Duplicate admission numbers are blocked
 - Friendly message when something goes wrong
+- Purple design that also fits small screens
 - Automated tests
 
 ## Requirements
@@ -25,7 +28,7 @@ A simple PHP and MySQL application for registering and managing students.
    paste the contents of `database/schema.sql`, and click Go.
 4. The database login is in `config/database.php`
    (default: user `root`, no password).
-5. Open http://localhost/Student_Registration_Module/students.php
+5. Open http://localhost/Student_Registration_Module/
 
 ## Running the tests
 MySQL must be running. In Git Bash, inside the project folder:
@@ -39,22 +42,23 @@ are integration tests that use the database and undo their changes.
 
 ## Project structure
 - Main folder: the web pages
-- `src`: validation, database queries and error handling
+- `assets`: the style file
+- `src`: validation, database queries, error handling and side menu
 - `config`: database connection
 - `database`: table definition
 - `tests`: automated tests
 
 ## Assumptions
+- The system is for secondary school students aged 10 to 20.
 - Admission number, first name, last name, date of birth,
   gender and class are mandatory. Email and guardian phone are optional.
 - Admission numbers are unique and ignore letter case
   (`adm001` and `ADM001` are the same).
 - Gender is recorded as Female or Male.
-- A date of birth cannot be in the future.
 - Class is typed as free text.
 - One trusted user runs the system locally.
 
 ## Limitations
 - There is no login.
 - Students cannot be deleted.
-- No minimum or maximum age is checked.
+- The Lato font needs an internet connection.
