@@ -1,8 +1,8 @@
 <?php
 // students.php: shows a list of all registered students.
 
-require_once __DIR__ . "/config/database.php";
 require_once __DIR__ . "/src/errorHandler.php";
+require_once __DIR__ . "/config/database.php";
 require_once __DIR__ . "/src/StudentRepository.php";
 
 // Get every student from the database.
@@ -18,40 +18,48 @@ function e(string $text): string
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>All Students</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Registered Students</title>
+    <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-    <h1>All Students</h1>
+    <?php require __DIR__ . "/src/sidebar.php"; ?>
 
-    <p><a href="register.php">Register a new student</a></p>
+    <main class="content">
+        <h1>Registered students</h1>
+        <p><a href="register.php" class="btn">Fill in student details</a></p>
 
-    <?php if (empty($students)): ?>
-        <p>No students registered yet.</p>
-    <?php else: ?>
-        <table border="1" cellpadding="8">
-            <tr>
-                <th>Admission number</th>
-                <th>First name</th>
-                <th>Last name</th>
-                <th>Class</th>
-                <th>Action</th>
-            </tr>
+        <?php if (empty($students)): ?>
+            <p>No students registered yet.</p>
+        <?php else: ?>
+            <div class="table-wrap">
+                <table>
+                    <tr>
+                        <th>S/N</th>
+                        <th>Admission number</th>
+                        <th>First name</th>
+                        <th>Last name</th>
+                        <th>Class</th>
+                        <th>Action</th>
+                    </tr>
 
-            <!-- Make one table row for each student -->
-            <?php foreach ($students as $student): ?>
-                <tr>
-                    <td><?= e($student["admission_number"]) ?></td>
-                    <td><?= e($student["first_name"]) ?></td>
-                    <td><?= e($student["last_name"]) ?></td>
-                    <td><?= e($student["class_name"]) ?></td>
-                    <td>
-                        <!-- Each link carries the student's id -->
-                        <a href="view.php?id=<?= (int) $student["id"] ?>">View</a> |
-                        <a href="edit.php?id=<?= (int) $student["id"] ?>">Edit</a>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-        </table>
-    <?php endif; ?>
+                    <!-- $index starts at 0, so add 1 for the S/N -->
+                    <?php foreach ($students as $index => $student): ?>
+                        <tr>
+                            <td><?= $index + 1 ?></td>
+                            <td><?= e($student["admission_number"]) ?></td>
+                            <td><?= e($student["first_name"]) ?></td>
+                            <td><?= e($student["last_name"]) ?></td>
+                            <td><?= e($student["class_name"]) ?></td>
+                            <td>
+                                <a href="view.php?id=<?= (int) $student["id"] ?>">View</a>
+                                <a href="edit.php?id=<?= (int) $student["id"] ?>">Edit</a>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </table>
+            </div>
+        <?php endif; ?>
+    </main>
 </body>
 </html>
