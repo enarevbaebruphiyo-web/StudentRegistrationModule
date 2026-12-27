@@ -1,0 +1,120 @@
+/* assets/style.css: one style file shared by all pages */
+@import url("https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap");
+
+:root {
+    --purple: #5b3fa6;
+    --purple-dark: #3d2778;
+    --lilac: #ede8fa;
+    --rose: #f8dde8;
+    --rose-dark: #7a2148;
+    --page: #f1eefb;
+    --border: #cfc6e8;
+    --white: #ffffff;
+    --text: #000000;
+}
+
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    display: flex;
+    min-height: 100vh;
+    font-family: "Lato", Arial, sans-serif;
+    background: var(--page);
+    color: var(--text);
+}
+
+/* Side menu */
+.sidebar { width: 250px; padding: 30px 0 30px 18px; background: var(--purple); }
+.sidebar strong { display: block; margin: 0 14px 32px; color: var(--white); font-size: 1.15rem; }
+.sidebar a {
+    display: block;
+    margin-bottom: 8px;
+    padding: 14px 18px;
+    border-radius: 30px 0 0 30px;
+    color: var(--white);
+    text-decoration: none;
+}
+.sidebar a:hover { background: var(--purple-dark); }
+.sidebar a.active { background: var(--page); color: var(--purple-dark); font-weight: 700; }
+
+.content { flex: 1; min-width: 0; padding: 36px; }
+h1 { margin-top: 0; }
+.card { max-width: 720px; padding: 36px; background: var(--white); border-radius: 18px; }
+
+/* Form: labels sit on the border, with room between boxes */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.full { grid-column: 1 / -1; }
+.field {
+    margin: 0;
+    min-width: 0;
+    padding: 2px 14px 8px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+.field:focus-within { border-color: var(--purple); box-shadow: 0 0 0 3px var(--lilac); }
+.field legend { padding: 0 6px; font-size: 0.85rem; color: var(--purple-dark); }
+.field input, .field select {
+    width: 100%;
+    padding: 8px 0;
+    border: 0;
+    outline: 0;
+    font: inherit;
+    background: transparent;
+}
+input::placeholder { color: #6f6a78; }
+
+/* Buttons */
+.btn {
+    display: inline-block;
+    padding: 14px 24px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--purple-dark);
+    color: var(--white);
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s, box-shadow 0.2s;
+}
+.btn:hover { background: var(--purple); box-shadow: 0 8px 18px rgba(91, 63, 166, 0.45); }
+.form-grid .btn { grid-column: 1 / -1; }
+
+/* Student list: rows lift when you point at them */
+.table-wrap { overflow-x: auto; padding: 0 10px; }
+table { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
+th, td { padding: 14px; text-align: left; }
+th { color: #5f5a6b; }
+td { background: var(--white); }
+td:first-child { border-radius: 12px 0 0 12px; }
+td:last-child { border-radius: 0 12px 12px 0; white-space: nowrap; }
+tbody tr, table tr { transition: transform 0.15s, filter 0.15s; }
+tr:has(td):hover { transform: scale(1.015); filter: drop-shadow(0 6px 10px rgba(91, 63, 166, 0.3)); }
+
+td a {
+    display: inline-block;
+    margin-right: 6px;
+    padding: 7px 14px;
+    border-radius: 10px;
+    background: var(--lilac);
+    color: var(--purple-dark);
+    text-decoration: none;
+}
+td a + a { background: var(--rose); color: var(--rose-dark); }
+td a:hover { box-shadow: 0 4px 10px rgba(91, 63, 166, 0.45); }
+
+a:focus-visible, .btn:focus-visible { outline: 3px solid #d9779f; }
+
+.success, .error { padding: 12px 14px; border-radius: 12px; }
+.success { background: #e3f6e8; color: #146c2e; }
+.error { background: #fdeaea; color: #b00020; }
+
+@media (max-width: 700px) {
+    body { display: block; }
+    .sidebar { width: 100%; padding: 16px; }
+    .sidebar strong { margin: 0 0 10px; }
+    .sidebar a { display: inline-block; border-radius: 30px; }
+    .content { padding: 16px; }
+    .card { padding: 20px; }
+    .form-grid { grid-template-columns: 1fr; }
+}
