@@ -3,19 +3,18 @@
 A simple PHP and MySQL application for registering and managing students.
 
 ## Features
-- Register a student
-- List and view students
-- Update student details
-- Mandatory field validation
+- Register, list, view and update students
+- Validation of mandatory fields and invalid input
 - Duplicate admission numbers are blocked
-- Automated tests for these business rules
+- Friendly message when something goes wrong
+- Automated tests
 
 ## Requirements
 - XAMPP with PHP 8.2
 - Git
 
 ## Setup
-1. In Git Bash, go to the web folder and download the project:
+1. In Git Bash, download the project:
 
        cd /c/xampp/htdocs
        git clone https://github.com/enarevbaebruphiyo-web/StudentRegistrationModule.git Student_Registration_Module
@@ -35,13 +34,27 @@ MySQL must be running. In Git Bash, inside the project folder:
     curl -L -o tools/phpunit.phar https://phar.phpunit.de/phpunit-11.phar
     /c/xampp/php/php.exe tools/phpunit.phar
 
-## Business rules
-1. Admission number, first name, last name, date of birth,
-   gender and class are required.
-2. No two students can have the same admission number.
-3. A student can keep their own admission number when updated.
+The validator tests are unit tests. The duplicate and update tests
+are integration tests that use the database and undo their changes.
+
+## Project structure
+- Main folder: the web pages
+- `src`: validation, database queries and error handling
+- `config`: database connection
+- `database`: table definition
+- `tests`: automated tests
+
+## Assumptions
+- Admission number, first name, last name, date of birth,
+  gender and class are mandatory. Email and guardian phone are optional.
+- Admission numbers are unique and ignore letter case
+  (`adm001` and `ADM001` are the same).
+- Gender is recorded as Female or Male.
+- A date of birth cannot be in the future.
+- Class is typed as free text.
+- One trusted user runs the system locally.
 
 ## Limitations
-- There is no login, so it is for local learning only.
+- There is no login.
 - Students cannot be deleted.
-- The server does not fully check the format of dates, gender or email.
+- No minimum or maximum age is checked.
