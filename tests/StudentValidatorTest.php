@@ -1,10 +1,9 @@
 <?php
 // tests/StudentValidatorTest.php
-// Tests the rule: mandatory fields must be filled in.
+// Tests the validation rules.
 
 use PHPUnit\Framework\TestCase;
 
-// Load the code we want to test.
 require_once __DIR__ . "/../src/StudentValidator.php";
 
 class StudentValidatorTest extends TestCase
@@ -22,26 +21,58 @@ class StudentValidatorTest extends TestCase
         ];
     }
 
-    // Test 1: complete details give no errors.
+    // Helper: change one field, then expect an error for that field.
+    private function assertRejected(string $field, string $badValue): void
+    {
+        $student = $this->validStudent();
+        $student[$field] = $badValue;
+
+        $this->assertArrayHasKey($field, validateStudent($student));
+    }
+
     public function testCompleteStudentHasNoErrors(): void
     {
         $this->assertSame([], validateStudent($this->validStudent()));
     }
 
-    // Test 2: sending nothing gives an error for all 6 fields.
     public function testEmptyFormHasSixErrors(): void
     {
         $this->assertCount(6, validateStudent([]));
     }
 
-    // Test 3: typing only spaces does not count.
     public function testSpacesOnlyIsRejected(): void
     {
-        $student = $this->validStudent();
-        $student["first_name"] = "   ";
+        $this->assertRejected("first_name", "   ");
+    }
 
-        $errors = validateStudent($student);
+    public function testFutureDateOfBirthIsRejected(): void
+    {
+        $this->assertRejected("date_of_birth", "2999-01-01");
+    }
 
-        $this->assertArrayHasKey("first_name", $errors);
+    public function testImpossibleDateIsRejected(): void
+    {
+        $this->assertRejected("date_of_birth", "2012-02-30");
+    }
+
+    public function testUnknownGenderIsRejected(): void
+    {
+        $this->assertRejected("gender", "Robot");
+    }
+
+    public function testBadEmailIsRejected(): void
+    {
+        $this->assertRejected("email", "not-an-email");
+    }
+
+    public function testBadPhoneIsRejected(): void
+    {
+        $this->assertRejected("guardian_phone", "abc");
+    }
+
+    public function testTooLongNameIsRejected(): void
+    {
+        // str_repeat makes a name of 51 letters.
+        $this->assertRejected("first_name", str_repeat("a", 51));
     }
 }
