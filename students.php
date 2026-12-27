@@ -2,6 +2,7 @@
 // students.php: shows a list of all registered students.
 
 require_once __DIR__ . "/config/database.php";
+require_once __DIR__ . "/src/errorHandler.php";
 require_once __DIR__ . "/src/StudentRepository.php";
 
 // Get every student from the database.

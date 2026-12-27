@@ -1,6 +1,7 @@
 <?php
 // edit.php: changes the details of one student.
 
+require_once __DIR__ . "/src/errorHandler.php";
 require_once __DIR__ . "/config/database.php";
 require_once __DIR__ . "/src/StudentValidator.php";
 require_once __DIR__ . "/src/StudentRepository.php";
@@ -15,7 +16,6 @@ if ($student === null) {
     exit('Student not found. <a href="students.php">Back to all students</a>');
 }
 
-// The names of all the boxes on the form.
 $fields = ["admission_number", "first_name", "last_name", "date_of_birth",
            "gender", "class_name", "email", "guardian_phone"];
 
@@ -29,26 +29,34 @@ foreach ($fields as $field) {
 
 // "POST" means the Save button was clicked.
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    // Replace the saved details with what was typed.
     foreach ($fields as $field) {
         $value = $_POST[$field] ?? "";
         $data[$field] = is_string($value) ? trim($value) : "";
     }
 
-    // Rule 1: mandatory fields must be filled in.
     $errors = validateStudent($data);
+    $duplicateMessage = "This admission number is already registered.";
 
-    // Rule 2: the number must not belong to ANOTHER student.
+    // The number must not belong to ANOTHER student.
     if (!isset($errors["admission_number"])
         && admissionNumberExists(getConnection(), $data["admission_number"], $id)) {
-        $errors["admission_number"] = "This admission number is already registered.";
+        $errors["admission_number"] = $duplicateMessage;
     }
 
     // Save only if there are no errors.
     if (empty($errors)) {
-        updateStudent(getConnection(), $id, $data);
-        header("Location: edit.php?id=$id&success=1");
-        exit;
+        try {
+            updateStudent(getConnection(), $id, $data);
+
+            header("Location: edit.php?id=$id&success=1");
+            exit;
+        } catch (PDOException $e) {
+            // 1062 is MySQL's code for "duplicate entry".
+            if (($e->errorInfo[1] ?? null) !== 1062) {
+                throw $e;
+            }
+            $errors["admission_number"] = $duplicateMessage;
+        }
     }
 }
 

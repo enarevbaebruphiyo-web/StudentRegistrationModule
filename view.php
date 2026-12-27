@@ -2,6 +2,7 @@
 // view.php: shows all the details of one student.
 
 require_once __DIR__ . "/config/database.php";
+require_once __DIR__ . "/src/errorHandler.php";
 require_once __DIR__ . "/src/StudentRepository.php";
 
 // The id comes from the web address, for example view.php?id=1

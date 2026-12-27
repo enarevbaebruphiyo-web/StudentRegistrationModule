@@ -1,11 +1,11 @@
 <?php
 // register.php: shows the form and saves a new student.
 
+require_once __DIR__ . "/src/errorHandler.php";
 require_once __DIR__ . "/config/database.php";
 require_once __DIR__ . "/src/StudentValidator.php";
 require_once __DIR__ . "/src/StudentRepository.php";
 
-// The names of all the boxes on the form.
 $fields = ["admission_number", "first_name", "last_name", "date_of_birth",
            "gender", "class_name", "email", "guardian_phone"];
 
@@ -21,20 +21,28 @@ foreach ($fields as $field) {
 // "POST" means the Register button was clicked.
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $errors = validateStudent($data);
+    $duplicateMessage = "This admission number is already registered.";
 
-      // If a number was typed, make sure nobody else has it.
     if (!isset($errors["admission_number"])
         && admissionNumberExists(getConnection(), $data["admission_number"])) {
-        $errors["admission_number"] = "This admission number is already registered.";
+        $errors["admission_number"] = $duplicateMessage;
     }
 
     // Save only if there are no errors.
     if (empty($errors)) {
-        saveStudent(getConnection(), $data);
+        try {
+            saveStudent(getConnection(), $data);
 
-        // Reload the page, so refreshing does not save twice.
-        header("Location: register.php?success=1");
-        exit;
+            header("Location: register.php?success=1");
+            exit;
+        } catch (PDOException $e) {
+            // 1062 is MySQL's code for "duplicate entry".
+            // Any other error goes to the error handler.
+            if (($e->errorInfo[1] ?? null) !== 1062) {
+                throw $e;
+            }
+            $errors["admission_number"] = $duplicateMessage;
+        }
     }
 }
 
@@ -52,17 +60,16 @@ function e(string $text): string
 </head>
 <body>
     <h1>Register a Student</h1>
+    <p><a href="students.php">View all students</a></p>
 
     <?php if (isset($_GET["success"])): ?>
         <p style="color: green;">Student registered successfully.</p>
     <?php endif; ?>
 
-    <!-- Show any error messages in red -->
     <?php foreach ($errors as $error): ?>
         <p style="color: red;"><?= e($error) ?></p>
     <?php endforeach; ?>
 
-    <!-- "value" keeps what was typed if there is an error -->
     <form method="post" action="register.php">
         <p>Admission number *<br>
             <input type="text" name="admission_number" maxlength="20"
